@@ -1,7 +1,6 @@
 name: CI
 
 # Runs on every pull request. Netlify's deploy preview covers the build.
-# No type check yet: astro check needs a newer Astro than this site has.
 on:
   pull_request:
 
@@ -13,6 +12,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  code:
+    name: Code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npx astro check
+
   # GitHub's own scan misses some keys, Sanity tokens among them. Checks each
   # commit in the pull request, since a key deleted later is still in the history.
   secrets:
